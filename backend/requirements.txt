@@ -1,0 +1,7 @@
+django>=5.2
+numpy
+pillow
+requests
+# Needed only when the trained .keras models are in backend/ml_models/.
+# TensorFlow does not support Python 3.14 yet: use Python 3.11 or 3.12 for this.
+# tensorflow>=2.16

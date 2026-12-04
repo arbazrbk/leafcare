@@ -1,0 +1,42 @@
+# ---- Secrets (never upload) ----
+.env
+*.env
+!.env.example
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ---- Django: local database and uploaded photos (user data) ----
+backend/db.sqlite3
+backend/db.sqlite3-journal
+backend/media/
+
+# ---- Big files: dataset, prepared zips, trained models ----
+backend/data/
+backend/training/datasets/
+backend/training/manifests/
+backend/ml_models/*
+!backend/ml_models/README.md
+*.keras
+*.h5
+*.zip
+
+# ---- Old leftovers, not part of the project ----
+backend/directory/
+backend/test_bot.py
+backend/leafcare/bot_guard.py
+backend/leafcare/test_bot_guard.py
+frontend/
+/training/
+*.pdf
+*.docx
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
