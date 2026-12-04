@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ result.title }} – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container narrow">
+    <a href="{% url 'detection:history' %}" class="back-link">&larr; All your checks</a>
+
+    <article class="card detail-card">
+      <div class="result-top">
+        <div class="thumb-pair">
+          {% if scan.previous %}
+            <img src="{{ scan.previous.image.url }}" class="result-thumb result-thumb-lg" alt="First photo">
+          {% endif %}
+          <img src="{{ scan.image.url }}" class="result-thumb result-thumb-lg" alt="Checked leaf photo">
+        </div>
+        <div>
+          <span class="badge {{ result.badge.0 }}">{{ result.badge.1 }}</span>
+          <h1 class="result-name">{{ result.title }}</h1>
+          <p class="muted result-sub">
+            {{ result.subtitle }}{% if result.disease.scientific_name and not result.disease.healthy %} · <em>{{ result.disease.scientific_name }}</em>{% endif %}
+          </p>
+          <small class="muted">Checked {{ scan.created_at|date:"j M Y, H:i" }}{% if scan.previous %} · result from 2 photos{% endif %}</small>
+        </div>
+      </div>
+
+      {% if scan.demo %}<p class="demo-banner"><strong>Demo result, not real AI.</strong> The 3 models are not trained yet. Until then, simple colour rules stand in: green = leaf, brown or yellow spots inside the leaf = sick. The disease name is a random guess.</p>{% endif %}
+
+      <ol class="pipeline" aria-label="Checks done">
+        {% for c in result.checks %}<li class="{{ c.cls }}"><strong>{{ c.title }}</strong>{{ c.text }}</li>{% endfor %}
+      </ol>
+
+      {% if result.is_leaf %}
+        <div class="confidence">
+          <div class="confidence-row"><span>Confidence</span><strong>{{ result.confidence_pct }}%</strong></div>
+          <div class="bar {{ result.bar_class }}"><span style="width: {{ result.confidence_pct }}%"></span></div>
+          {% if result.low_confidence %}
+            <p class="warn-note">The model is not very sure. Try a clearer photo, or ask a local agriculture expert.</p>
+          {% endif %}
+        </div>
+        {% if result.can_add_second_photo %}
+          <div class="second-box">
+            <p><strong>Not sure?</strong> A second photo of the same plant can make the answer better.</p>
+            <a href="{% url 'detection:detect' %}?second_of={{ scan.pk }}" class="btn btn-outline">Add a second photo</a>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="not-leaf-box">
+          <p>We could not find a plant leaf in this photo. Take the photo close to one leaf, in daylight.</p>
+        </div>
+      {% endif %}
+
+      {% if scan.heatmap %}
+        <figure class="heatmap">
+          <img src="{{ scan.heatmap.url }}" alt="Heatmap of where the model looked">
+          <figcaption>
+            <strong>Where the model looked</strong>
+            <span>Red and yellow parts of the photo mattered most for this answer.</span>
+            <span class="heatmap-scale" aria-hidden="true"><i></i>less · more</span>
+            {% if scan.heatmap_is_demo %}
+              <small class="demo-note">Demo: marks brown and yellow spots by colour. The real heatmap comes from the trained model.</small>
+            {% endif %}
+          </figcaption>
+        </figure>
+      {% endif %}
+
+      {% if result.others %}
+        <div class="other-preds">
+          <h4>Other possibilities</h4>
+          <ul>
+            {% for o in result.others %}
+              <li><span>{{ o.name }} ({{ o.crop }})</span>
+                <div class="bar"><span style="width: {{ o.pct }}%"></span></div>
+                <span class="pct">{{ o.pct }}%</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if result.disease %}
+        {% include "includes/disease_info.html" with disease=result.disease %}
+        {% if not result.disease.healthy %}
+          <p><a href="{{ result.disease.get_absolute_url }}">More about {{ result.disease.name }} &rarr;</a></p>
+        {% endif %}
+        <p class="disclaimer">This result is from an AI model and can be wrong. Before using any chemical, read the label and ask a local agriculture officer.</p>
+      {% endif %}
+    </article>
+
+    <!-- "Result looks wrong?" -->
+    <div class="card report-card" id="report">
+      {% if scan.report %}
+        <h2>You reported this result</h2>
+        <p class="muted">Status: <strong>{{ scan.report.get_status_display }}</strong>.
+          {% if scan.report.admin_note %}Note from our group: {{ scan.report.admin_note }}{% else %}Our group will check it.{% endif %}</p>
+        <details>
+          <summary>Change your report</summary>
+          {% include "history/_report_form.html" %}
+        </details>
+      {% else %}
+        <h2>Result looks wrong?</h2>
+        <p class="muted">Tell us. Our group checks these reports and uses them to make the model better.</p>
+        {% include "history/_report_form.html" %}
+      {% endif %}
+    </div>
+
+    <div class="detail-actions">
+      <a href="{% url 'detection:detect' %}" class="btn btn-primary">Check another leaf</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

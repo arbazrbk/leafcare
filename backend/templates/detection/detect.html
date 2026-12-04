@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Check your plant – LeafCare{% endblock %}
+
+{% block content %}
+    <!-- ============ Detect ============ -->
+    <section class="section page-top" id="detect">
+      <div class="container">
+        <div class="section-head">
+          <h1>Check your plant</h1>
+          <p>Upload a clear photo of one leaf, then press <strong>Detect disease</strong> to see the result and treatment.</p>
+        </div>
+
+        <div class="detect-grid">
+
+          <!-- Upload panel -->
+          <div class="card upload-card">
+            <!-- Shown while the user adds a second photo of the same plant -->
+            <div class="second-banner" id="secondBanner"{% if not second_of %} hidden{% endif %}>
+              <img id="secondThumb" src="{% if second_of %}{{ second_of.image.url }}{% endif %}" alt="First photo">
+              <div>
+                <strong>Second photo of the same plant</strong>
+                <p>Take another sick leaf of the same plant, or the same leaf from another angle.
+                  We will check both photos together.</p>
+                <button type="button" class="btn btn-link" id="cancelSecond">Cancel, start a new check</button>
+              </div>
+            </div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a leaf photo">
+              <div class="dz-empty" id="dzEmpty">
+                <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true">
+                  <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3M12 4v12M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <p><strong>Drag a leaf photo here</strong><br>or use a button below</p>
+                <small class="muted">JPG or PNG, up to 10 MB</small>
+              </div>
+              <div class="dz-preview" id="dzPreview" hidden>
+                <img id="previewImg" alt="Selected leaf photo">
+                <button class="icon-btn remove-btn" id="removeBtn" aria-label="Remove photo" title="Remove photo">&times;</button>
+              </div>
+            </div>
+
+            <div class="upload-actions">
+              <label class="btn btn-outline">
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                Choose photo
+              </label>
+              <button type="button" class="btn btn-outline" id="cameraBtn">Take photo</button>
+              <!-- used when the browser cannot show a live camera (for example a phone on http://<laptop-ip>) -->
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+            </div>
+
+            <p class="error-msg" id="errorMsg" role="alert" hidden></p>
+
+            <button class="btn btn-primary btn-block btn-lg" id="detectBtn" disabled>
+              <span class="btn-label">Detect disease</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+
+            <details class="tips">
+              <summary>Tips for a good photo</summary>
+              <ul>
+                <li>Take the photo in daylight, not in dark shade.</li>
+                <li>Fill the photo with one leaf that shows the problem.</li>
+                <li>Keep the camera still so the photo is not blurry.</li>
+                <li>Use a plain background if you can (your hand or paper).</li>
+              </ul>
+            </details>
+          </div>
+
+          <!-- Result panel -->
+          <div class="card result-card" id="resultCard" aria-live="polite">
+
+            <div class="result-empty" id="resultEmpty">
+              <svg viewBox="0 0 24 24" class="empty-icon" aria-hidden="true">
+                <path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21l8-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>Your result will appear here</h3>
+              <p class="muted">Upload a leaf photo and press <strong>Detect disease</strong>.</p>
+            </div>
+
+            <div class="result-loading" id="resultLoading" hidden>
+              <div class="pulse-leaf"></div>
+              <p>Checking the leaf…</p>
+            </div>
+
+            <div class="result-body" id="resultBody" hidden>
+              <div class="result-top">
+                <img id="resultThumb" class="result-thumb" alt="">
+                <div>
+                  <span class="badge" id="resultBadge"></span>
+                  <h3 class="result-name" id="resultName"></h3>
+                  <p class="muted result-sub" id="resultSub"></p>
+                </div>
+              </div>
+
+              <p class="demo-banner" id="demoBanner" hidden><strong>Demo result, not real AI.</strong> The 3 models are not trained yet. Until then, simple colour rules stand in: green = leaf, brown or yellow spots inside the leaf = sick. The disease name is a random guess.</p>
+
+              <!-- The 3 CNN steps -->
+              <ol class="pipeline" id="pipeline" aria-label="Checks done"></ol>
+
+              <div class="confidence" id="confidenceBox">
+                <div class="confidence-row">
+                  <span>Confidence</span>
+                  <strong id="confValue"></strong>
+                </div>
+                <div class="bar"><span id="confBar"></span></div>
+                <p class="warn-note" id="lowConfNote" hidden>
+                  The model is not very sure. Try a clearer photo, or ask a local agriculture expert.
+                </p>
+                <p class="photos-note" id="photosNote" hidden>Result from 2 photos of the same plant.</p>
+              </div>
+
+              <!-- Low confidence: offer a second photo -->
+              <div class="second-box" id="secondBox" hidden>
+                <p><strong>Not sure?</strong> A second photo of the same plant can make the answer better.</p>
+                <button type="button" class="btn btn-outline" id="secondBtn">Add a second photo</button>
+              </div>
+
+              <!-- Shown when the photo is not a leaf -->
+              <div class="not-leaf-box" id="notLeafBox" hidden>
+                <p>We could not find a plant leaf in this photo. Please try again:</p>
+                <ul>
+                  <li>Take the photo close to one leaf, so the leaf fills most of the photo.</li>
+                  <li>Use daylight and keep the camera still.</li>
+                </ul>
+              </div>
+
+              <!-- Grad-CAM: where the disease model looked -->
+              <figure class="heatmap" id="heatmapBox" hidden>
+                <img id="heatmapImg" alt="Heatmap of where the model looked">
+                <figcaption>
+                  <strong>Where the model looked</strong>
+                  <span>Red and yellow parts of the photo mattered most for this answer.</span>
+                  <span class="heatmap-scale" aria-hidden="true"><i></i>less · more</span>
+                  <small class="demo-note" id="heatmapDemo" hidden>Demo: marks brown and yellow spots by colour. The real heatmap comes from the trained model.</small>
+                </figcaption>
+              </figure>
+
+              <div class="other-preds" id="otherBox">
+                <h4>Other possibilities</h4>
+                <ul id="otherPreds"></ul>
+              </div>
+
+              <!-- Short explanation from the open-source LLM -->
+              <div class="ai-box" id="aiBox" hidden>
+                <div class="ai-head">
+                  <span class="ai-tag">AI advice</span>
+                  <small class="muted" id="aiModel"></small>
+                </div>
+                <div class="ai-loading" id="aiLoading">
+                  <span class="line"></span><span class="line"></span><span class="line short"></span>
+                </div>
+                <div id="aiContent" hidden>
+                  <p id="aiAbout"></p>
+                  <h5>How to cure it</h5>
+                  <ul id="aiCure"></ul>
+                  <h5>How to stop it coming back</h5>
+                  <ul id="aiPrevention"></ul>
+                  <a id="aiLink" class="ai-link" target="_blank" rel="noopener">Read more about this disease &rarr;</a>
+                </div>
+              </div>
+
+              <div id="tabsBox">
+                <div class="tabs" role="tablist">
+                  <button class="tab active" role="tab" aria-selected="true" data-tab="symptoms">Symptoms</button>
+                  <button class="tab" role="tab" aria-selected="false" data-tab="treatment">Treatment</button>
+                  <button class="tab" role="tab" aria-selected="false" data-tab="prevention">Prevention</button>
+                </div>
+                <div class="tab-panels">
+                  <div class="tab-panel active" id="panel-symptoms" role="tabpanel"></div>
+                  <div class="tab-panel" id="panel-treatment" role="tabpanel"></div>
+                  <div class="tab-panel" id="panel-prevention" role="tabpanel"></div>
+                </div>
+              </div>
+
+              <p class="disclaimer" id="disclaimer">
+                This result is from an AI model and can be wrong. Before using any chemical, read the label and ask a local agriculture officer.
+              </p>
+
+              <div class="result-actions">
+                <button class="btn btn-outline" id="newScanBtn">Check another leaf</button>
+                <a class="btn btn-ghost" id="fullResultLink" href="#">See saved result</a>
+                <a class="btn btn-link" id="reportLink" href="#">Result looks wrong?</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live camera: the browser asks the user to allow the camera -->
+    <dialog class="camera-dialog" id="cameraDialog" aria-labelledby="cameraTitle">
+      <div class="camera-head">
+        <h2 id="cameraTitle">Take a leaf photo</h2>
+        <button type="button" class="icon-btn" id="cameraClose" aria-label="Close camera">&times;</button>
+      </div>
+      <div class="camera-view">
+        <video id="cameraVideo" playsinline muted autoplay></video>
+        <img id="cameraShot" alt="The photo you took" hidden>
+        <div class="camera-guide" id="cameraGuide" aria-hidden="true"></div>
+        <p class="camera-status" id="cameraStatus" role="status">Starting the camera…</p>
+      </div>
+      <p class="muted camera-hint">Fill the box with one leaf, in daylight. Keep the camera still.</p>
+      <div class="camera-actions" id="cameraLive">
+        <button type="button" class="btn btn-outline" id="cameraSwitch" hidden>Switch camera</button>
+        <button type="button" class="btn btn-primary" id="cameraSnap" disabled>Take photo</button>
+      </div>
+      <div class="camera-actions" id="cameraReview" hidden>
+        <button type="button" class="btn btn-outline" id="cameraRetake">Retake</button>
+        <button type="button" class="btn btn-primary" id="cameraUse">Use this photo</button>
+      </div>
+    </dialog>
+{% endblock %}
+
+{% block scripts %}
+  {{ diseases|json_script:"disease-data" }}
+  <script>
+    window.LEAFCARE = {
+      urls: {
+        predict: "{% url 'detection:predict' %}",
+        advice: "{% url 'detection:advice' %}",
+        login: "{% url 'accounts:login' %}"
+      },
+      secondOf: {% if second_of %}{{ second_of.pk }}{% else %}null{% endif %}
+    };
+  </script>
+  <script src="{% static 'js/detect.js' %}"></script>
+{% endblock %}

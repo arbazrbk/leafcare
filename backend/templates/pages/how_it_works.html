@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}How it works – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <div class="section-head">
+      <h1>How LeafCare works</h1>
+      <p>Your photo goes through three deep learning models, one after the other. Each model answers one simple question.</p>
+    </div>
+
+    <ol class="steps steps-4">
+      <li class="step">
+        <span class="step-num">1</span>
+        <h3>You take a photo</h3>
+        <p>Upload or take a clear photo of one leaf with your phone or laptop camera.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">2</span>
+        <h3>Is it a leaf?</h3>
+        <p>The first CNN checks that the photo really shows a plant leaf. If not, it asks for a better photo.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">3</span>
+        <h3>Is it healthy?</h3>
+        <p>The second CNN checks if the leaf is healthy or sick. A healthy leaf stops here.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">4</span>
+        <h3>Which disease?</h3>
+        <p>The third model names the disease and shows how to treat it and stop it spreading.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>The three models</h2>
+      <p>All three are Convolutional Neural Networks (CNNs) trained with TensorFlow on our own cleaned dataset.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="info-table">
+        <thead>
+          <tr><th>Step</th><th>Question</th><th>Model</th><th>Answers</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Leaf check</td><td>Is this a plant leaf?</td>
+            <td>Our own CNN: 3 convolution blocks with batch normalisation and L2 regularisation</td>
+            <td>leaf / not a leaf</td>
+          </tr>
+          <tr>
+            <td>2. Health check</td><td>Is the leaf healthy?</td>
+            <td>Our own CNN: 4 convolution blocks</td>
+            <td>healthy / diseased</td>
+          </tr>
+          <tr>
+            <td>3. Disease check</td><td>Which disease is it?</td>
+            <td>EfficientNetB0, a model pre-trained on millions of images and fine-tuned on our leaf photos</td>
+            <td>37 diseases of 13 crops</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted table-note">
+      During training, photos are turned, shifted, zoomed and flipped so the models also work on
+      photos taken from different angles.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container two-col">
+    <div>
+      <h2>Treatment advice</h2>
+      <p>
+        For every disease we show the cause, the symptoms, natural and chemical treatment, and how to
+        prevent it. Our group checks this information, and an open-source AI assistant can add a short
+        explanation in simple words.
+      </p>
+      <h3>Where did the model look?</h3>
+      <p>
+        For a disease result we also show a heatmap (Grad-CAM). Red and yellow parts of the photo are the
+        parts that made the model choose that disease, so you can see if it looked at the sick spots.
+      </p>
+      <h3>Not sure? Add a second photo</h3>
+      <p>
+        If the model is less than 60% sure, you can add a second photo of the same plant. Both photos
+        are checked together and the answers are averaged, which usually gives a better result.
+      </p>
+      <p class="disclaimer">
+        LeafCare is a student project and can be wrong. Before using any chemical, read the label and
+        ask a local agriculture officer.
+      </p>
+    </div>
+    <div class="card">
+      <h3>Tips for a good photo</h3>
+      <ul class="tick-list">
+        <li>Take the photo in daylight, not in dark shade.</li>
+        <li>Fill the photo with one leaf that shows the problem.</li>
+        <li>Keep the camera still so the photo is not blurry.</li>
+        <li>Use a plain background if you can (your hand or paper).</li>
+      </ul>
+      <a href="{% url 'detection:detect' %}" class="btn btn-primary btn-block">Check my plant</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

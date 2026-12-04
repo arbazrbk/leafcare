@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Your history – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div>
+        <h1>Your checks</h1>
+        <p>Every photo you checked, saved in your account, {{ user.username }}.</p>
+      </div>
+      {% if results %}
+        <form method="post" action="{% url 'detection:clear_history' %}"
+              onsubmit="return confirm('Remove all checks from your history?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link">Clear history</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if results %}
+      <div class="history-grid">
+        {% for r in results %}
+          <a class="history-item" href="{{ r.scan.get_absolute_url }}">
+            <img src="{{ r.scan.image.url }}" alt="" loading="lazy">
+            <div class="history-info">
+              <span class="badge {{ r.badge.0 }}">{{ r.badge.1 }}</span>{% if r.scan.previous_id %} <span class="tag">2 photos</span>{% endif %}
+              <strong>{{ r.title }}</strong>
+              <small>{% if r.is_leaf %}{% if r.crop_name %}{{ r.crop_name }} · {% endif %}{{ r.confidence_pct }}% · {% endif %}{{ r.scan.created_at|date:"j M Y" }}</small>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <nav class="pagination" aria-label="Pages">
+          {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}">&larr; Newer</a>{% endif %}
+          <span class="muted">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}">Older &rarr;</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="card empty-card">
+        <h3>No checks yet</h3>
+        <p class="muted">Your results will show here after you check a leaf photo.</p>
+        <a href="{% url 'detection:detect' %}" class="btn btn-primary">Check my plant</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

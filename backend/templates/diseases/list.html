@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Diseases – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container">
+    <div class="section-head section-head-row">
+      <div>
+        <h1>Diseases we can detect</h1>
+        <p>{{ diseases|length }} disease{{ diseases|length|pluralize }}{% if active_crop %} of {{ active_crop }}{% endif %}. Open one to see its symptoms, treatment and prevention.</p>
+      </div>
+      <form method="get" class="search-form" role="search">
+        {% if active_crop %}<input type="hidden" name="crop" value="{{ active_crop }}">{% endif %}
+        <input type="search" name="q" value="{{ q }}" class="input" placeholder="Search diseases…" aria-label="Search diseases">
+        <button type="submit" class="btn btn-outline">Search</button>
+      </form>
+    </div>
+
+    <nav class="filter-row" aria-label="Filter by crop">
+      <a class="chip{% if not active_crop %} active{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">All</a>
+      {% for crop in crops %}
+        <a class="chip{% if crop == active_crop %} active{% endif %}"
+           href="?crop={{ crop|urlencode }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{{ crop }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="disease-grid">
+      {% for disease in diseases %}
+        <a class="disease-card" href="{{ disease.get_absolute_url }}">
+          <span class="crop-tag">{{ disease.crop }}</span>
+          <h3>{{ disease.name }}</h3>
+          <p>{{ disease.short }}</p>
+          <span class="card-more">Symptoms &amp; treatment &rarr;</span>
+        </a>
+      {% empty %}
+        <p class="muted">No disease matches your search. <a href="{% url 'detection:diseases' %}">Show all</a></p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

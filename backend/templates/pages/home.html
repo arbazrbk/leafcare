@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}LeafCare – Plant Disease Detection{% endblock %}
+
+{% block content %}
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="eyebrow">AI crop doctor for farmers</span>
+          <h1>Find your plant's disease from one photo</h1>
+          <p>Take a picture of a sick leaf. Our deep learning model tells you the disease in a few seconds, and shows you how to treat it and stop it from spreading.</p>
+          <div class="hero-actions">
+            <a href="{% url 'detection:detect' %}" class="btn btn-primary btn-lg">Check my plant</a>
+            <a href="{% url 'detection:how_it_works' %}" class="btn btn-ghost btn-lg">How it works</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="scan-card">
+            <div class="scan-leaf">
+              <svg viewBox="0 0 200 200">
+                <path d="M30 170C30 80 80 30 170 30c0 90-50 140-140 140z" fill="#5fa86a"/>
+                <path d="M30 170L130 70M70 130l-4-36M70 130l36-4M100 100l-3-30M100 100l30-3" stroke="#2f6b3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="120" cy="60" r="10" fill="#7a5a2b"/><circle cx="120" cy="60" r="5" fill="#a9803f"/>
+                <circle cx="80" cy="95" r="8" fill="#7a5a2b"/><circle cx="80" cy="95" r="4" fill="#a9803f"/>
+                <circle cx="140" cy="95" r="7" fill="#7a5a2b"/>
+              </svg>
+              <div class="scan-line"></div>
+            </div>
+            <div class="scan-result">
+              <span class="badge badge-danger">Disease found</span>
+              <strong>Early Blight</strong>
+              <div class="mini-bar"><span style="width:92%"></span></div>
+              <small>92% confidence</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ How it works (short) ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>How it works</h2>
+            <p>Three simple steps, from photo to treatment.</p>
+          </div>
+          <a href="{% url 'detection:how_it_works' %}" class="btn btn-link">Read more &rarr;</a>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
+            <h3>Take a photo</h3>
+            <p>Take or upload a clear photo of one sick leaf.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
+            <h3>AI checks the leaf</h3>
+            <p>Three CNN models check it step by step: is it a leaf, is it healthy, and which disease it has.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
+            <h3>Get the cure</h3>
+            <p>An AI assistant explains the disease and its cure, with tips to protect the rest of your crop.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ Crops ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Crops we know</h2>
+            <p>Pick a crop to see the diseases our model can find.</p>
+          </div>
+          <a href="{% url 'detection:diseases' %}" class="btn btn-link">All diseases &rarr;</a>
+        </div>
+        <div class="filter-row">
+          {% for crop in crops %}
+            <a class="chip" href="{% url 'detection:diseases' %}?crop={{ crop|urlencode }}">{{ crop }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Call to action ============ -->
+    <section class="section section-alt">
+      <div class="container cta-box">
+        <h2>Is your plant sick?</h2>
+        <p class="muted">Upload one leaf photo and get the answer in a few seconds.</p>
+        <a href="{% url 'detection:detect' %}" class="btn btn-primary btn-lg">Check my plant</a>
+        {% if not user.is_authenticated %}
+          <p class="muted cta-note">You need a free account. <a href="{% url 'accounts:signup' %}">Sign up</a></p>
+        {% endif %}
+      </div>
+    </section>
+{% endblock %}

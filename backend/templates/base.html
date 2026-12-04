@@ -1,0 +1,81 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LeafCare – Plant Disease Detection{% endblock %}</title>
+  <meta name="description" content="Upload a photo of a plant leaf and find out which disease it has and how to treat it.">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% with view=request.resolver_match.view_name %}
+  <!-- ============ Header ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'detection:home' %}" class="logo" aria-label="LeafCare home">
+        <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z" fill="currentColor" opacity=".25"/>
+          <path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21l8-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Leaf<strong>Care</strong></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{% url 'detection:home' %}"{% if view == 'detection:home' %} class="active" aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'detection:detect' %}"{% if view == 'detection:detect' %} class="active" aria-current="page"{% endif %}>Detect</a>
+        <a href="{% url 'detection:how_it_works' %}"{% if view == 'detection:how_it_works' %} class="active" aria-current="page"{% endif %}>How it works</a>
+        <a href="{% url 'detection:diseases' %}"{% if view == 'detection:diseases' or view == 'detection:disease_detail' %} class="active" aria-current="page"{% endif %}>Diseases</a>
+        <a href="{% url 'detection:history' %}"{% if view == 'detection:history' or view == 'detection:scan_detail' %} class="active" aria-current="page"{% endif %}>History</a>
+        <a href="{% url 'feedback:index' %}"{% if view == 'feedback:index' %} class="active" aria-current="page"{% endif %}>Feedback</a>
+
+        <div class="nav-account">
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}" class="nav-admin">Admin panel</a>{% endif %}
+            <a href="{% url 'accounts:profile' %}" class="nav-user{% if view == 'accounts:profile' %} active{% endif %}" title="Your profile">
+              <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>{{ user.username }}
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="nav-logout">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Log out</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}"{% if view == 'accounts:login' %} class="active"{% endif %}>Log in</a>
+            <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Sign up</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+
+  {% if messages %}
+    <div class="flash-area container" role="status">
+      {% for message in messages %}
+        <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="top">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>LeafCare</strong> · AI Lab semester project · Plant disease detection with a CNN (TensorFlow)</p>
+      <p class="muted">For learning purposes. Always confirm with a local agriculture expert. · <a href="{% url 'feedback:index' %}">Send feedback</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="{% static 'js/site.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

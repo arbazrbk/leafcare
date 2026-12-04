@@ -1,0 +1,5 @@
+<form method="post" action="{{ scan.get_absolute_url }}#report" novalidate>
+  {% csrf_token %}
+  {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+  <button type="submit" class="btn btn-primary">Send report</button>
+</form>

@@ -1,0 +1,34 @@
+{# Cause, symptoms, treatment and prevention of one Disease (used on the disease page and the scan result page) #}
+<div class="info-sections">
+  {% if disease.cause %}
+    <div class="cause-box"><strong>Cause:</strong> {{ disease.cause }}</div>
+  {% endif %}
+
+  {% if disease.symptom_list %}
+    <div class="info-block">
+      <h3>Symptoms</h3>
+      <ul>{% for item in disease.symptom_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  {% if disease.organic_list or disease.chemical_list %}
+    <div class="info-block">
+      <h3>Treatment</h3>
+      {% if disease.organic_list %}
+        <h4>Natural / organic</h4>
+        <ul>{% for item in disease.organic_list %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if disease.chemical_list %}
+        <h4>Chemical</h4>
+        <ul>{% for item in disease.chemical_list %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if disease.prevention_list %}
+    <div class="info-block">
+      <h3>Prevention</h3>
+      <ul>{% for item in disease.prevention_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+</div>

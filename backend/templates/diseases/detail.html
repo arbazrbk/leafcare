@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ disease.name }} ({{ disease.crop }}) – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container narrow">
+    <a href="{% url 'detection:diseases' %}?crop={{ disease.crop|urlencode }}" class="back-link">&larr; All {{ disease.crop }} diseases</a>
+
+    <article class="card detail-card">
+      <span class="crop-tag">{{ disease.crop }}</span>
+      <h1>{{ disease.name }}</h1>
+      {% if disease.scientific_name %}<p class="muted"><em>{{ disease.scientific_name }}</em></p>{% endif %}
+      {% if disease.short %}<p class="lead">{{ disease.short }}</p>{% endif %}
+
+      {% include "includes/disease_info.html" %}
+
+      <p class="disclaimer">Before using any chemical, read the label and ask a local agriculture officer.</p>
+      <a href="{% url 'detection:detect' %}" class="btn btn-primary">Check my plant for this disease</a>
+    </article>
+
+    {% if related %}
+      <h2 class="related-title">Other {{ disease.crop }} diseases</h2>
+      <div class="disease-grid">
+        {% for other in related %}
+          <a class="disease-card" href="{{ other.get_absolute_url }}">
+            <h3>{{ other.name }}</h3>
+            <p>{{ other.short }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
