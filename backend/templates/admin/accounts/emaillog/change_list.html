@@ -1,0 +1,71 @@
+{% extends "admin/change_list.html" %}
+{# Email log list, with the email setup status and a "send test email" form on top #}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .mail-panel { display:flex; flex-wrap:wrap; gap:16px; margin:0 0 20px; }
+  .mail-card { flex:1 1 260px; border:1px solid var(--hairline-color); border-radius:10px; padding:16px 18px;
+               background:var(--body-bg); }
+  .mail-card h3 { margin:0 0 10px; font-size:14px; color:var(--body-quiet-color); text-transform:uppercase;
+                  letter-spacing:.5px; background:none; padding:0; }
+  .mail-state { font-size:17px; font-weight:700; margin:0 0 6px; }
+  .mail-state.ok { color:#1f6b35; }
+  .mail-state.warn { color:#7a5a00; }
+  .mail-card p { margin:4px 0; }
+  .mail-card small { color:var(--body-quiet-color); }
+  .mail-counts { display:flex; gap:10px; flex-wrap:wrap; }
+  .mail-count { flex:1; min-width:70px; text-align:center; padding:8px 4px; border-radius:8px; }
+  .mail-count b { display:block; font-size:22px; }
+  .mail-count.sent { background:#e3f4e6; color:#1f6b35; }
+  .mail-count.printed { background:#fff4d6; color:#7a5a00; }
+  .mail-count.failed { background:#fde5e3; color:#a1271b; }
+  .mail-test { display:flex; gap:8px; margin-top:8px; }
+  .mail-test input[type=email] { flex:1; min-width:0; }
+  .mail-error { margin-top:10px; padding:8px 10px; background:#fde5e3; color:#a1271b; border-radius:6px;
+                font-size:12px; word-break:break-word; }
+</style>
+{% endblock %}
+
+{% block content_title %}{{ block.super }}
+<div class="mail-panel">
+  <div class="mail-card">
+    <h3>Email setup</h3>
+    {% if email_status.real %}
+      <p class="mail-state ok">✔ Real emails are sent</p>
+      <p>Server: <b>{{ email_status.host }}</b></p>
+      <p>From: <b>{{ email_status.sender }}</b></p>
+    {% else %}
+      <p class="mail-state warn">🖥 Emails are only printed</p>
+      <p>No email account is set up, so emails appear in the <b>runserver terminal</b> and never reach an inbox.</p>
+      <p><small>To send real emails: put the Gmail address and app password in <code>backend/.env</code>
+        (see <code>.env.example</code>) and restart the server.</small></p>
+    {% endif %}
+  </div>
+
+  <div class="mail-card">
+    <h3>All emails</h3>
+    <div class="mail-counts">
+      {% for status, label, n in counts %}
+        <div class="mail-count {{ status }}"><b>{{ n }}</b>{{ label }}</div>
+      {% endfor %}
+    </div>
+    {% if last_failed %}
+      <div class="mail-error"><b>Last failure</b> ({{ last_failed.created_at|date:"d M, H:i" }}, to {{ last_failed.to }}):<br>{{ last_failed.error|truncatechars:220 }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mail-card">
+    <h3>Test the email setup</h3>
+    <form method="post" action="{% url 'admin:accounts_emaillog_send_test' %}">
+      {% csrf_token %}
+      <label for="id_to">{{ test_form.to.label }}</label>
+      <div class="mail-test">
+        {{ test_form.to }}
+        <input type="submit" value="Send test" class="default">
+      </div>
+    </form>
+    <p><small>To send a password reset link to a user: <a href="{% url 'admin:auth_user_changelist' %}">Users</a>
+      → tick the users → action “Send password reset email”.</small></p>
+  </div>
+</div>
+{% endblock %}
