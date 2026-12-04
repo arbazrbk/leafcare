@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{# LeafCare colours for the Django admin panel #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root, html[data-theme="light"] {
+    --primary: #2a6b3f;
+    --secondary: #1f5130;
+    --accent: #f6eedf;
+    --primary-fg: #fff;
+    --header-color: #e4f3e7;
+    --header-branding-color: #fff;
+    --breadcrumbs-bg: #33804b;
+    --link-fg: #2a6b3f;
+    --link-hover-color: #163a22;
+    --link-selected-fg: #163a22;
+    --button-bg: #2a6b3f;
+    --button-hover-bg: #1f5130;
+    --default-button-bg: #1f5130;
+    --default-button-hover-bg: #163a22;
+    --selected-row: #f2f9f3;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">🌿 {{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
