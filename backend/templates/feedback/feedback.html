@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Feedback – LeafCare{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+  <div class="container feedback-wrap">
+    <div class="card feedback-card">
+      <h1>Send us feedback</h1>
+      <p class="muted">Tell us what you think about LeafCare. Our group reads every message.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-field{% if form.rating.errors %} has-error{% endif %}">
+          <span class="field-label" id="ratingLabel">How useful is LeafCare for you?</span>
+          <div class="star-rating" role="radiogroup" aria-labelledby="ratingLabel">
+            {% for radio in form.rating %}
+              <input type="radio" name="{{ form.rating.html_name }}" value="{{ radio.data.value }}"
+                     id="{{ radio.id_for_label }}"{% if radio.data.selected %} checked{% endif %}>
+              <label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }} out of 5">★</label>
+            {% endfor %}
+          </div>
+          {% for error in form.rating.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        {% include "includes/form_field.html" with field=form.category %}
+        {% include "includes/form_field.html" with field=form.message %}
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Send feedback</button>
+      </form>
+    </div>
+
+    <div class="feedback-list">
+      <h2>Your feedback</h2>
+      {% for item in my_feedback %}
+        <article class="card feedback-item">
+          <div class="feedback-meta">
+            <span class="stars" aria-label="{{ item.rating }} out of 5">{{ item.stars }}</span>
+            <span class="badge badge-healthy">{{ item.get_category_display }}</span>
+            <small class="muted">{{ item.created_at|date:"j M Y" }}</small>
+          </div>
+          <p>{{ item.message|linebreaksbr }}</p>
+          {% if item.admin_reply %}
+            <div class="feedback-reply">
+              <strong>Reply from the LeafCare team</strong>
+              <p>{{ item.admin_reply|linebreaksbr }}</p>
+            </div>
+          {% else %}
+            <small class="muted">{{ item.get_status_display }} · no reply yet</small>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="muted">You have not sent any feedback yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
