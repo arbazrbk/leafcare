@@ -1,0 +1,2 @@
+# Keep Linux line endings for shell scripts (they run in WSL / Colab)
+*.sh text eol=lf
