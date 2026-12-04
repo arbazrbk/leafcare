@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Your profile – LeafCare{% endblock %}
+
+{% block content %}
+<section class="section page-top">
+  <div class="container profile-wrap">
+    <div class="card profile-card">
+      <span class="avatar avatar-lg" aria-hidden="true">{{ user.username|first|upper }}</span>
+      <h1>{{ user.username }}</h1>
+      <p class="muted">{{ user.email }}<br>Member since {{ user.date_joined|date:"j M Y" }}</p>
+      <ul class="profile-stats">
+        <li><a href="{% url 'detection:history' %}"><strong>{{ stats.scans }}</strong><span>photos checked</span></a></li>
+        <li><strong>{{ stats.reports }}</strong><span>wrong results reported</span></li>
+        <li><a href="{% url 'feedback:index' %}"><strong>{{ stats.feedback }}</strong><span>feedback sent</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="card profile-form">
+        <h2>Your details</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}{% include "includes/form_field.html" with show_help=True %}{% endfor %}
+          <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+      </div>
+
+      <div class="card profile-form">
+        <h2>Security</h2>
+        <p><a href="{% url 'accounts:password_change' %}" class="btn btn-outline">Change password</a></p>
+        <p class="muted small">Want to leave LeafCare? <a href="{% url 'accounts:delete_account' %}" class="danger-link">Delete my account</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

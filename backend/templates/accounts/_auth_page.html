@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{# Small centred card used by the password pages. Child templates fill "card". #}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-wrap">
+    <div class="card auth-card">
+      {% block card %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/_auth_page.html" %}
+{% block title %}Delete account – LeafCare{% endblock %}
+{% block card %}
+  <a href="{% url 'accounts:profile' %}" class="back-link">&larr; Your profile</a>
+  <h1>Delete your account</h1>
+  <p class="warn-note">This deletes your account, all your checked photos, your reports and your feedback.
+    It cannot be undone.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+    <button type="submit" class="btn btn-danger btn-block btn-lg">Yes, delete my account</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log in – LeafCare{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-wrap">
+    <div class="card auth-card">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to check your plants and see your saved results.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <p class="error-msg" role="alert">Your username/email or password is not correct. Please try again.</p>
+        {% endif %}
+        {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <p class="forgot-link"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Log in</button>
+      </form>
+
+      <p class="auth-switch">New to LeafCare?
+        <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

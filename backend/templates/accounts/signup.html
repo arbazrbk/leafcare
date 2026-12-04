@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign up – LeafCare{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+  <div class="container auth-wrap">
+    <div class="card auth-card">
+      <h1>Create your account</h1>
+      <p class="muted">It is free. Your checked photos are saved in your account.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="error-msg" role="alert">{{ error }}</p>{% endfor %}
+        {% for field in form %}{% include "includes/form_field.html" with show_help=True %}{% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign up</button>
+      </form>
+
+      <p class="auth-switch">Already have an account?
+        <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
