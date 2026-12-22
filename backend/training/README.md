@@ -28,6 +28,19 @@ shift and zoom up to 20%, horizontal flip, shear.
 
 3. **Train** with `backend/training/train_in_colab.ipynb` in Google Colab (T4 GPU).
 
+   Or train each model in its own notebook, with all of the model's code inside it
+   (`backend/training/colab/`). Each one only needs its own zip in Drive `leafcare/`, so
+   they can run at the same time in different Google accounts:
+
+   | Notebook | Needs | Makes |
+   | --- | --- | --- |
+   | `model1_leaf_detection.ipynb` | `stage1_leaf.zip` | `leaf_detector.keras` |
+   | `model2_health_detection.ipynb` | `stage2_health.zip` | `health_classifier.keras` |
+   | `model3_disease_detection.ipynb` | `stage3_disease.zip` | `disease_classifier.keras` |
+
+   Each notebook shows sample photos, augmentation, the model summary, training curves,
+   the test report and confusion matrix, then downloads `<model>.zip`.
+
 4. **Copy** the 6 files from Drive `leafcare/ml_models/` into `backend/ml_models/`, then run
    `python manage.py check_models`.
 
