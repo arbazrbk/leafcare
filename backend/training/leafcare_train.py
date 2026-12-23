@@ -308,13 +308,16 @@ class Evaluator:
 
 class StageTrainer:
     def __init__(self, stage: StageConfig, data_dir: Path, out_dir: Path,
-                 epochs: int | None = None, batch_size: int | None = None):
+                 epochs: int | None = None, batch_size: int | None = None,
+                 fine_tune_epochs: int | None = None, verbose: int = 1):
         self.stage = stage
         self.arch = stage.arch
         self.data = DatasetLoader(Path(data_dir) / stage.folder, batch_size or stage.batch_size)
         self.out_dir = Path(out_dir)
         self.run_dir = self.out_dir / "reports" / f"{stage.name}_{self.arch}"
         self.epochs = epochs or stage.epochs
+        self.fine_tune_epochs = stage.fine_tune_epochs if fine_tune_epochs is None else fine_tune_epochs
+        self.verbose = verbose
 
     def callbacks(self, phase: str) -> list:
         return [
@@ -338,13 +341,13 @@ class StageTrainer:
         start = time.time()
         model, base = factory.build(self.arch)
         factory.compile(model, self.stage.learning_rate)
-        model.fit(train_ds, validation_data=val_ds, epochs=self.epochs,
+        model.fit(train_ds, validation_data=val_ds, epochs=self.epochs, verbose=self.verbose,
                   class_weight=weights, callbacks=self.callbacks("train"))
-        if base is not None and self.stage.fine_tune_epochs:
+        if base is not None and self.fine_tune_epochs:
             print("Fine-tuning the top layers of the pre-trained model ...")
             factory.unfreeze_top(base)
             factory.compile(model, 1e-5)
-            model.fit(train_ds, validation_data=val_ds, epochs=self.stage.fine_tune_epochs,
+            model.fit(train_ds, validation_data=val_ds, epochs=self.fine_tune_epochs, verbose=self.verbose,
                       class_weight=weights, callbacks=self.callbacks("finetune"))
         train_minutes = (time.time() - start) / 60
 
@@ -404,6 +407,9 @@ def main(argv=None):
     parser.add_argument("--data", default="datasets", help="folder with stage1_leaf/, stage2_health/, stage3_disease/")
     parser.add_argument("--out", default="ml_models", help="where models and reports are saved")
     parser.add_argument("--epochs", type=int, help="override the number of epochs")
+    parser.add_argument("--fine-tune-epochs", type=int, help="override the fine-tuning epochs (Stage 3)")
+    parser.add_argument("--verbose", type=int, default=1, choices=[1, 2],
+                        help="2 = one line per epoch instead of a progress bar (for notebooks)")
     parser.add_argument("--batch-size", type=int, help="smaller for small GPUs (default 32)")
     parser.add_argument("--mixed-precision", action="store_true",
                         help="float16 maths: less GPU memory (good for a 2 GB GPU)")
@@ -411,7 +417,8 @@ def main(argv=None):
 
     GpuSetup.configure(args.mixed_precision)
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    StageTrainer(STAGES[args.stage], args.data, args.out, args.epochs, batch_size=args.batch_size).run()
+    StageTrainer(STAGES[args.stage], args.data, args.out, args.epochs, batch_size=args.batch_size,
+                 fine_tune_epochs=args.fine_tune_epochs, verbose=args.verbose).run()
 
 
 if __name__ == "__main__":
